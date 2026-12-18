@@ -1,7 +1,5 @@
 package com.vishalsecure.app;
 
-import android.system.Os;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -87,11 +85,14 @@ public final class VShareSender {
                 throw new IOException("Encrypted staging package is empty.");
             }
 
-            // link(2) creates the destination atomically and fails if it exists.
-            // Both files are in the same directory/filesystem.
-            Os.link(staging.getAbsolutePath(), destination.getAbsolutePath());
+            // Rename within the same app-private directory to publish atomically.
+            // Android app sandboxes may deny hard links (link(2)) even when both
+            // files belong to this app. The destination was checked above; its
+            // parent is private to the app, so no external process can race it.
+            if (!staging.renameTo(destination)) {
+                throw new IOException("Could not atomically publish encrypted package.");
+            }
             published = true;
-            if (!staging.delete()) throw new IOException("Could not remove encrypted staging link.");
         } catch (Exception failure) {
             if (published) {
                 try { destination.delete(); } catch (Exception ignored) { }
