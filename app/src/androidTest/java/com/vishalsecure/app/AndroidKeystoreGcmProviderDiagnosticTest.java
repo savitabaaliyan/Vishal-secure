@@ -19,6 +19,7 @@ import javax.crypto.spec.GCMParameterSpec;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
 public class AndroidKeystoreGcmProviderDiagnosticTest {
@@ -34,9 +35,18 @@ public class AndroidKeystoreGcmProviderDiagnosticTest {
         // Probe the provider boundary without changing production encryption.
         // If a specific size fails, the assertion identifies that exact payload.
         int[] sizes = new int[] {16, 1024, 4096, 16384, 65536, 131117};
+        StringBuilder failures = new StringBuilder();
         for (int size : sizes) {
-            runOneShotRoundTrip(size);
+            try {
+                runOneShotRoundTrip(size);
+            } catch (Exception error) {
+                failures.append("payloadBytes=").append(size)
+                        .append(", error=").append(error.getClass().getName())
+                        .append(": ").append(error.getMessage()).append("; ");
+            }
         }
+        assertTrue("Android Keystore GCM payload-size failures: " + failures,
+                failures.length() == 0);
     }
 
     private void runOneShotRoundTrip(int size) throws Exception {
