@@ -34,7 +34,7 @@ public class AndroidKeystoreGcmProviderDiagnosticTest {
     public void oneShotGcmRoundTripAcrossPayloadSizes() throws Exception {
         // Probe the provider boundary without changing production encryption.
         // If a specific size fails, the assertion identifies that exact payload.
-        int[] sizes = new int[] {16, 1024, 4096, 16384, 65536, 131117};
+        int[] sizes = new int[] {65536, 98304, 114688, 122880, 126976, 130000, 131071, 131072, 131073, 131117, 196608};
         StringBuilder failures = new StringBuilder();
         for (int size : sizes) {
             try {
